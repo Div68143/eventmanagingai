@@ -1,5 +1,17 @@
 # Gather · Campus events
 
+**[Open the live app](https://div68143.github.io/eventmanagingai/)**
+
+## Public edition
+
+The live version uses [web](web/) on GitHub Pages and a [shared data service](service/) with persistent storage. It opens a new workspace automatically. Use **Workspace** to copy the private key for use on another device. Keep it confidential. Use test data only.
+
+Create an item and share its invitation link with another browser or device. Each organizer controls their own records. Use a private window to try the guest flow.
+
+## Local Python edition
+
+The original Python application below runs independently with local accounts and its own database. Local and online data are separate.
+
 Publish events, rank upcoming activities by interest, manage RSVPs and export guest lists.
 
 1. Register, choose **Plan an event**, then enter the venue, future start time, capacity and description. Times use the server's local clock.
