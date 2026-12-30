@@ -1,0 +1,37 @@
+{% extends "layout.html" %}{% block content %}<section><h1>Campus calendar</h1>{{ events|length }} events · Times use the organizer's server clock</section>
+<details {% if edit or not events %}open{% endif %}><summary>{{'Edit event' if edit else '+ Plan an event'}}</summary><article>
+    <form method="post" action="/save">
+        {{ csrf() }}<input type="hidden" name="id" value="{{ edit.id }}">
+        <div class="grid">
+            <label>
+                Event name<input name="title" required value="{{ edit.title }}"></label><label>Location<input name="venue" required value="{{ edit.venue }}"></label><label>Start time<input type="datetime-local"
+                                                                                                                                                                                             name="starts"
+                                                                                                                                                                                             required
+                                                                                                                                                                                             value="{{ edit.starts }}"></label><label>Capacity<input type="number"
+                                                                                                                                                                                                                                                     min="1"
+                                                                                                                                                                                                                                                     max="50000"
+                                                                                                                                                                                                                                                     name="capacity"
+                                                                                                                                                                                                                                                     required
+                                                                                                                                                                                                                                                     value="{{ edit.capacity or 50 }}">
+            </label>
+        </div>
+        <label>
+            Brief<textarea name="details" required>{{edit.details}}</textarea></label><button>Save event</button>
+        <a href="/">Cancel</a>
+    </form>
+    </article>
+</details>
+<article><h2>Find events by interest</h2><form><label>Topics<input name="interests"
+                                                                   value="{{ interests }}"
+                                                                   placeholder="Try design, robotics or music"></label><button>Rank upcoming events</button> <a href="/">Show all</a></form>{% if interests %}<p>{{ events|length }} matches ranked by text similarity.</p>{% endif %}</article>
+<input type="search"
+       placeholder="Filter by event, venue or organizer"
+       oninput="document.querySelectorAll('.event').forEach(e=>e.hidden=!e.textContent.toLowerCase().includes(this.value.toLowerCase()))">
+<div class="grid">{% for e in events %}<article class="event"><div class="row"><small>{{ e.starts|replace('T', ' ') }}</small><span class="pill">{{ e.total }} / {{ e.capacity }} going</span></div><h2>{{ e.title }}</h2><b>{{ e.venue }}</b> · {{ e.name }}<p>{{ e.details }}</p><progress max="{{ e.capacity }}" value="{{ e.total }}"></progress>
+    <form method="post"
+          action="/{{ e.id }}/{{'leave' if e.joined else 'join'}}">{{ csrf() }}<button {% if not e.joined and (e.starts<=now or e.total>=e.capacity) %}disabled{% endif %}>{{'Cancel RSVP' if e.joined else ('Closed' if e.starts<=now else ('Full' if e.total>=e.capacity else 'RSVP'))}}</button></form>
+    {% if e.owner==g.user.id %}<hr><div class="row"><a href="/?edit={{ e.id }}">Edit</a><a href="/{{ e.id }}/roster">Guest CSV</a><form method="post"
+                                                                                                                                        action="/{{ e.id }}/remove"
+                                                                                                                                        onsubmit="return confirm('Delete event and registrations?')">{{ csrf() }}<button class="danger">Delete</button></form></div>
+        <details><summary>Planning assistant</summary><p>Prepare {{ (e.total*1.1)|round(0, 'ceil')|int}} seats including a 10% buffer, subject to venue capacity. Assign at least {{[1,(e.total+29)//30]|max}} check-in volunteers. {{'Send a reminder to fill remaining spots.' if e.total<e.capacity*0.7 else 'Confirm the final headcount with the venue.'}}</p></details>{% endif %}</article>{% endfor %}</div>
+{% endblock %}
